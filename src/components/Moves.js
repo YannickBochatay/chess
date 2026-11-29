@@ -92,11 +92,11 @@ class Moves extends HTMLElement {
   }
 
   connectedCallback() {
-    onStateChange("moveIndex", this.#update);
+    onStateChange(["moveIndex", "movesUci"], this.#update);
   }
 
   disconnectedCallback() {
-    offStateChange("moveIndex", this.#update);
+    offStateChange(["moveIndex", "movesUci"], this.#update);
   }
 }
 

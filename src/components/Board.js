@@ -32,6 +32,7 @@ class Board extends HTMLElement {
   #stockfish;
   #delayId;
   #from = null;
+  #useAnimation = true;
 
   constructor() {
     super();
@@ -86,7 +87,7 @@ class Board extends HTMLElement {
     void playSound("start");
   }
 
-  goToIndex = (newIndex, currentIndex, useAnimation=true) => {
+  goToIndex = (newIndex, currentIndex) => {
 
     this.#resetSquares(CHECK_CLASS);
     this.#resetSquares(HIGHLIGHT_CLASS);
@@ -109,7 +110,7 @@ class Board extends HTMLElement {
       }
     }
     
-    this.#board.position(this.#game.fen(), useAnimation);
+    this.#board.position(this.#game.fen(), this.#useAnimation);
 
     const moves = state.movesUci
       .slice(0, newIndex + 1)
@@ -156,25 +157,32 @@ class Board extends HTMLElement {
     this.#game.undo();
   }
 
-  move({ move, score, bestMove, bestScore }) {
-    const isWhite = this.turn() === WHITE;
+  move(move) {
     state.movesUci = state.movesUci
       .slice(0, state.moveIndex + 1)
-      .concat({
-        move,
-        score : { ...score, value : isWhite ? score.value : -score.value },
-        bestMove,
-        bestScore : bestScore && { ...bestScore, value : isWhite ? bestScore.value : -bestScore.value }
-      });
+      .concat({ move });
 
-    state.moveIndex = state.movesUci.length - 1;    
+    state.moveIndex = state.movesUci.length - 1;
+
+    void this.#evalMove();
   }
 
-  async humanMove(move, useAnimation = false) {
-    let score = await this.#stockfish.evalMove(move);
-    let { move : bestMove, score : bestScore } = await this.#stockfish.getBestMove();
+  async #evalMove() {
+    const isWhite = this.turn() === WHITE;
+    const move = state.movesUci[state.moveIndex];
+    const score = await this.#stockfish.evalMove(move);
+    const { move : bestMove, score : bestScore } = await this.#stockfish.getBestMove();
 
-    this.move({ move, score, bestMove, bestScore }, useAnimation);
+    state.movesUci = state.movesUci.toSpliced(state.moveIndex, 1, {
+      ...move,
+      score : { ...score, value : isWhite ? score.value : -score.value },
+      bestMove,
+      bestScore
+    })
+  }
+
+  async humanMove(move) {
+    this.move(move);
     
     if (this.isGameOver()) {
       setTimeout(() => {
@@ -187,12 +195,9 @@ class Board extends HTMLElement {
   }
 
   engineMove = async() => {
-    let move = await this.#stockfish.getMove();
-    let score = await this.#stockfish.evalMove(move);
-    let { move : bestMove, score : bestScore } = await this.#stockfish.getBestMove();
-
     try {
-      this.move({ move, score, bestMove, bestScore });
+      let move = await this.#stockfish.getMove();
+      this.move(move);
       if (this.isGameOver()) void playSound("defeat");
       else if (state.nbPlayers === 0) {
         this.#delayId = setTimeout(this.engineMove, state.engineDelay);
@@ -227,7 +232,9 @@ class Board extends HTMLElement {
   #handleDrop = (from, to) => {
     try {
       this.#checkMove(from+to);
+      this.#useAnimation = false;
       void this.humanMove(from+to);
+      this.#useAnimation = true;
       this.#resetSquares();
     } catch(e) {
       console.log("erreur", e);

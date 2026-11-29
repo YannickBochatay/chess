@@ -28,13 +28,11 @@ class UndoRedo extends HTMLElement {
     this.querySelector("#undo").addEventListener("click", this.#handleClickUndo);
     this.querySelector("#redo").addEventListener("click", this.#handleClickRedo);
 
-    onStateChange("movesUci", this.#update);
-    onStateChange("moveIndex", this.#update);
+    onStateChange(["movesUci", "moveIndex"], this.#update);
   }
 
   disconnectedCallback() {
-    offStateChange("movesUci", this.#update);
-    offStateChange("moveIndex", this.#update);
+    offStateChange(["movesUci", "moveIndex"], this.#update);
   }
 }
 
