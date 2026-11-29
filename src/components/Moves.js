@@ -65,7 +65,7 @@ class Moves extends HTMLElement {
 
     while (tbody.children.length) tbody.children[0].remove();
 
-    let tr;
+    let tr, selected;
     state.movesUci.forEach((move, index) => {
       if (index % 2 === 0) {
         tr = document.createElement("tr");
@@ -77,7 +77,10 @@ class Moves extends HTMLElement {
       a.href = "#";
       a.addEventListener("click", () => state.moveIndex = index);
       a.textContent = move.move;
-      if (index === state.moveIndex) a.classList.add("selected");
+      if (index === state.moveIndex) {
+        a.classList.add("selected");
+        selected = a;
+      }
       td.append(a);
       tr.append(td);
 
@@ -85,6 +88,7 @@ class Moves extends HTMLElement {
       td.textContent = this.#setMoveLabel(move);
       tr.append(td);
     });
+    selected?.scrollIntoView();
   }
 
   connectedCallback() {
