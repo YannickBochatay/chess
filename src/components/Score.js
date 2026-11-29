@@ -19,6 +19,22 @@ input[type=range]#score {
     background: black;
     border-radius: 0;
   }
+  &::-moz-range-track, &::-webkit-slider-runnable-track {
+    height:auto;
+    width:10px;
+    border:1px solid black;
+    background:white;
+    border-radius: 0;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  input[type=range]#score {
+    &::-moz-range-progress,
+    &::-moz-range-track,
+    &::-webkit-slider-runnable-track {
+      border:1px solid white;
+    }
+  }
 }
 </style>
 <input id="score" type="range" min="-10" max="10" step="0.01" disabled/>
@@ -35,7 +51,8 @@ class Score extends HTMLElement {
     let move = state.movesUci[state.moveIndex];
     let score;
 
-    if (!move) score = 0.3;
+    if (state.moveIndex === -1) score = 0.3;
+    else if (!move?.score) score = "";
     else if (move.score.type === "cp") score = -move.score.value;
     else score = 10; // TODO -10 si c'est les noirs
 
@@ -43,11 +60,11 @@ class Score extends HTMLElement {
   }
 
   connectedCallback() {
-    onStateChange("moveIndex", this.#update);
+    onStateChange(["movesUci", "moveIndex"], this.#update);
   }
 
   disconnectedCallback() {
-    offStateChange("moveIndex", this.#update);
+    offStateChange(["movesUci", "moveIndex"], this.#update);
   }
 }
 
