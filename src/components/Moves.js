@@ -91,12 +91,21 @@ class Moves extends HTMLElement {
     selected?.scrollIntoView();
   }
 
+  #updateSelected = () => {
+    this.querySelectorAll("tbody a").forEach((a, index) => {
+      const method = (index === state.moveIndex) ? "add" : "remove";
+      a.classList[method]("selected");
+    })
+  }
+
   connectedCallback() {
-    onStateChange(["moveIndex", "movesUci"], this.#update);
+    onStateChange("movesUci", this.#update);
+    onStateChange("moveIndex", this.#updateSelected);
   }
 
   disconnectedCallback() {
-    offStateChange(["moveIndex", "movesUci"], this.#update);
+    offStateChange("movesUci", this.#update);
+    offStateChange("moveIndex", this.#updateSelected);
   }
 }
 
