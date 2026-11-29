@@ -11,6 +11,10 @@ template.innerHTML = `
         color:inherit;
         &.selected {
           font-weight:bold;
+        }
+        &:hover {
+          background-color:var(--s-surface);
+        }
       }
       tbody {
         overflow:auto;
