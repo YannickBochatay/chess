@@ -10,8 +10,7 @@ const initialState = {
   movesUci : [],
   moveIndex : -1,
   score : 0.3,
-  tip : null,
-  lastMoveLabel : null
+  tip : null
 }
 
 export const { state, onStateChange, offStateChange } = createState({ ...initialState });
@@ -45,5 +44,4 @@ export function resetState() {
   state.moveIndex = -1;
   state.score = 0.3;
   state.tip = null;
-  state.lastMoveLabel = null;
 }
