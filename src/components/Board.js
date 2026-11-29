@@ -82,7 +82,11 @@ class Board extends HTMLElement {
       color = Math.random() > 0.5 ? "black" : "white";
     } else color = state.color;
 
-    if (state.nbPlayers === 1) this.orientation(color);
+    if (state.nbPlayers === 1) {
+      this.orientation(color);
+      await this.#setLevel(state.engines[0]);
+    }
+
     if (state.nbPlayers === 0 || (color === "black" && state.nbPlayers === 1)) await this.engineMove();
     void playSound("start");
   }
@@ -194,7 +198,25 @@ class Board extends HTMLElement {
     }
   }
 
+  #setLevel = ({ levelType, skillLevel, elo }) => {
+    if (levelType === "elo") {
+      return this.#stockfish.setOptions({
+        UCI_elo : elo,
+        UCI_LimitStrength : "true"
+      });
+    } else {
+      return this.#stockfish.setOptions({
+        "skill level" : skillLevel,
+        UCI_LimitStrength : "false"
+      });
+    } 
+  }
+
   engineMove = async() => {
+    if (state.nbPlayers === 0) {
+      const engine = state.engines[ this.turn() === WHITE ? 0 : 1];
+      await this.#setLevel(engine);
+    }
     try {
       let move = await this.#stockfish.getMove();
       this.move(move);
@@ -269,20 +291,6 @@ class Board extends HTMLElement {
     for (const move of moves) this.#highlightSquare(move.to);
   }
 
-  #handleChangeLevel = () => {
-    if (state.levelType === "elo") {
-      return this.#stockfish.setOptions({
-        UCI_elo : state.elo,
-        UCI_LimitStrength : "true"
-      });
-    } else {
-      return this.#stockfish.setOptions({
-        "skill level" : state.skillLevel,
-        UCI_LimitStrength : "false"
-      });
-    } 
-  }
-
   async connectedCallback() {
     const boardConfig = {
       draggable: true,
@@ -294,15 +302,12 @@ class Board extends HTMLElement {
     
     this.#board = Chessboard("board", boardConfig);
     // window.addEventListener("beforeunload",this.#handleBeforeUnload);
-    onStateChange(["elo", "skillLevel", "levelType"], this.#handleChangeLevel);
     onStateChange("moveIndex", this.goToIndex);
-    await this.#handleChangeLevel();
     await this.#stockfish.init();
   }
 
   disconnectedCallback() {
     window.removeEventListener("beforeunload",this.#handleBeforeUnload);
-    offStateChange(["elo", "skillLevel", "levelType"], this.#handleChangeLevel);
     offStateChange("moveIndex", this.goToIndex);
   }
 

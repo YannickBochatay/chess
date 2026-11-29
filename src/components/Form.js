@@ -9,9 +9,14 @@ template.innerHTML = `
         <h3>Nouvelle partie</h3>
       </header>
       <main>
-        <chess-nb-players-choice></chess-nb-players-choice>
-        <chess-color-choice></chess-color-choice>
-        <chess-level-choice></chess-level-choice>
+        <div class="grid">
+          <chess-nb-players-choice></chess-nb-players-choice>
+          <chess-color-choice></chess-color-choice>
+          <div class="grid span-4">
+            <chess-level-choice player="1"></chess-level-choice>
+            <chess-level-choice player="2"></chess-level-choice>
+          </div>
+        </div>
       </main>
       <footer>
         <input type="reset" value="Annuler" class="outline" hidden/>
@@ -40,7 +45,6 @@ class FormChoice extends HTMLElement {
 
   #handlePlayerChange = () => {
     this.querySelector("chess-color-choice").hidden = state.nbPlayers !== 1
-    this.querySelector("chess-level-choice").hidden = state.nbPlayers === 2
   }
 
   #handleMovePiece = () => {
