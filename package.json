@@ -1,0 +1,32 @@
+{
+  "name": "chess",
+  "version": "1.0.0",
+  "description": "chess game with stockfish chess.js and chessboardjs",
+  "main": "index.html",
+  "directories": {
+    "lib": "lib"
+  },
+  "devDependencies": {
+    "@vitest/browser-playwright": "^5.1.2",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "test": "vitest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YannickBochatay/chess.git"
+  },
+  "keywords": [
+    "chess",
+    "stockfish",
+    "wasm",
+    "webcomponent"
+  ],
+  "author": "Yannick Bochatay",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/YannickBochatay/chess/issues"
+  },
+  "homepage": "https://github.com/YannickBochatay/chess#readme"
+}
