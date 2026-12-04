@@ -116,12 +116,6 @@ class Board extends HTMLElement {
     
     this.#board.position(this.#game.fen(), this.#useAnimation);
 
-    const moves = state.movesUci
-      .slice(0, newIndex + 1)
-      .map(item => item.move);
-
-    this.#stockfish.setPosition(moves);
-
     if (this.#game.inCheck()) {
       const square = this.#game.findPiece({
         type: KING,
@@ -132,8 +126,13 @@ class Board extends HTMLElement {
     }
   }
 
+  #updateStockfishPosition() {
+    this.#stockfish.setPosition(state.movesUci.map(item => item.move));
+  }
+
   async showTip() {
     if (state.tip === null) {
+      this.#updateStockfishPosition();
       const bestMoves = await this.#stockfish.getBestMoves();
       state.tip = {
         currentIndex : 0,
@@ -168,25 +167,27 @@ class Board extends HTMLElement {
 
     state.moveIndex = state.movesUci.length - 1;
 
-    void this.#evalMove();
+    return this.#evalLastMove();
   }
 
-  async #evalMove() {
-    const isWhite = this.turn() === WHITE;
-    const move = state.movesUci[state.moveIndex];
+  async #evalLastMove() {
+    const move = state.movesUci.at(-1);
+    const moves = state.movesUci.slice(0, -1).map(item => item.move);
+    this.#stockfish.setPosition(moves);
     const score = await this.#stockfish.evalMove(move);
     const { move : bestMove, score : bestScore } = await this.#stockfish.getBestMove();
-
+    
     state.movesUci = state.movesUci.toSpliced(state.moveIndex, 1, {
       ...move,
-      score : { ...score, value : isWhite ? score.value : -score.value },
+      score,
       bestMove,
       bestScore
     })
+
   }
 
   async humanMove(move) {
-    this.move(move);
+    void this.move(move);
     
     if (this.isGameOver()) {
       setTimeout(() => {
@@ -218,8 +219,9 @@ class Board extends HTMLElement {
       await this.#setLevel(engine);
     }
     try {
+      this.#updateStockfishPosition();
       let move = await this.#stockfish.getMove();
-      this.move(move);
+      await this.move(move);
       if (this.isGameOver()) void playSound("defeat");
       else if (state.nbPlayers === 0) {
         this.#delayId = setTimeout(this.engineMove, state.engineDelay);
