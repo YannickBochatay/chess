@@ -4,59 +4,48 @@ const template = document.createElement("template");
 
 template.innerHTML = `
 <style>
-input[type=range]#score {
-  background:none;
-  cursor:default;
-  opacity:1;
+progress {
   writing-mode: vertical-lr;
-  &::-webkit-slider-thumb, &::-moz-range-thumb {
-    width:0;
-    height:0;
-    padding:0;
-  }
-  &::-moz-range-progress {
-    width:10px;
-    background: black;
-    border-radius: 0;
-  }
-  &::-moz-range-track, &::-webkit-slider-runnable-track {
-    height:auto;
-    width:10px;
-    border:1px solid black;
-    background:white;
-    border-radius: 0;
-  }
+  height:100%;
+  box-sizing:border-box;
+  background: black;
+  appearance: none;
 }
-@media (prefers-color-scheme: dark) {
-  input[type=range]#score {
-    &::-moz-range-progress,
-    &::-moz-range-track,
-    &::-webkit-slider-runnable-track {
-      border:1px solid white;
-    }
-  }
+progress::-moz-progress-bar {
+  background: white;
+}
+progress::-webkit-progress-bar {
+  background: black;
+  transform:rotate(180deg);
+  border:1px solid var(--s-border-strong);
+}
+progress::-webkit-progress-value {
+  background: white;
 }
 </style>
-<input id="score" type="range" min="-10" max="10" step="0.01" disabled/>
+<progress max="20" value="10"></progress>
 `
 
 class Score extends HTMLElement {
 
   constructor() {
     super();
-    this.append(template.content.cloneNode(true));
+    const root = this.attachShadow({ mode : "open" });
+    root.append(template.content.cloneNode(true));
   }
 
   #update = () => {
     let move = state.movesUci[state.moveIndex];
+    if (!move?.score) return;
+
     let score;
+    let isWhite = (state.movesIndex % 2 === 0); 
 
     if (state.moveIndex === -1) score = 0.3;
-    else if (!move?.score) score = "";
-    else if (move.score.type === "cp") score = -move.score.value;
-    else score = 10; // TODO -10 si c'est les noirs
+    else if (move.score.type === "cp") score = move.score.value * (isWhite ? 1 : -1);
+    else score = isWhite ? 10 : -10;
 
-    this.querySelector("input").value = score;
+    this.shadowRoot.querySelector("progress").value = Math.min(10, Math.max(0, 10 + score));
   }
 
   connectedCallback() {
