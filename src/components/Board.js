@@ -174,7 +174,7 @@ class Board extends HTMLElement {
     const move = state.movesUci.at(-1);
     const moves = state.movesUci.slice(0, -1).map(item => item.move);
     this.#stockfish.setPosition(moves);
-    const score = await this.#stockfish.evalMove(move);
+    const score = await this.#stockfish.evalMove(move.move);
     const { move : bestMove, score : bestScore } = await this.#stockfish.getBestMove();
     
     state.movesUci = state.movesUci.toSpliced(state.moveIndex, 1, {
