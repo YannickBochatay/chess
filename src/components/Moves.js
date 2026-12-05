@@ -2,7 +2,7 @@ import { state, onStateChange, offStateChange } from "../state.js"
 
 const template = document.createElement("template");
 
-template.innerHTML = `
+template.innerHTML = /*html*/`
   <style>
     #moves-history {
       margin-bottom:0;
@@ -36,6 +36,7 @@ template.innerHTML = `
   </section>
 `
 
+
 class Moves extends HTMLElement {
 
   constructor() {
@@ -44,24 +45,51 @@ class Moves extends HTMLElement {
   }
 
   #setMoveLabel({ move, score, bestMove, bestScore }) {
-    if (!bestScore) return "";
+    let label;
 
-    if (bestScore.type === "mate") {
+    if (!score || !bestScore) label = "";
+    // le coup joué est le même que le meilleur calculé par stockfish
+    else if (move === bestMove) label = "meilleur coup";
+    // mat gagnant possible
+    else if (bestScore.type === "mate" && bestScore.value > 0) {
+      // position de mat gagnant
       if (score.type === "mate") {
-        return "meilleur coup";
-      } else {
-        return "gaffe (mat manqué)"
-      }
-    } else if (move === bestMove) {
-      return "meilleur coup";
-    } else {
+        // aussi bien que le meilleur coup calculé par stockfish
+        if (bestScore.value === score.value) label = "meilleur coup";
+        // toujours mat mais plus de coups nécessaires
+        else label = "il y avait mieux";
+      // position de mat manqué
+      } else label = "mat manqué"
+
+    // position de mat perdant
+    } else if (score.type === "mate" && score.value < 0) {
+      if (bestScore.type === "mate") {
+        // stockfish ne trouve pas d'issue meilleure
+        if (bestScore.value === score.value) label = "pas mieux";
+        // stockfish avait une solution qui limitait la casse
+        else label = "erreur";
+      // on se retrouve en position de mat alors que c'était évitable
+      } else label = "gaffe (mat possible pour adv)";
+    
+    // on perd l'avantage alors qu'on pouvait le garder
+    } else if (bestScore.value > 0 && score.value <= 0) label = "gaffe (perte de l'avantage)";
+    else {
+      // écart par rapport au meilleur coup
       const delta = bestScore.value - score.value;
-      if (delta <= 0.1) return "très bon";
-      else if (delta <= 0.3) return "bon";
-      else if (delta <= 0.5) return "imprécision";
-      else if (delta <= 1) return "erreur";
-      else return "gaffe";
+      if (delta <= 0.1) label = "très bon";
+      else if (delta <= 0.3) label = "bon";
+      else if (delta <= 0.5) label = "imprécision";
+      else if (delta <= 1) label = "erreur";
+      else label = "gaffe";
     }
+
+    return label;
+  }
+
+  #setScoreLabel(score) {
+    if (!score) return "";
+    else if (score.type === "mate") return "mat en " + Math.abs(score.value)
+    else return score.value
   }
 
   #update = () => {
