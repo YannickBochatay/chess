@@ -10,7 +10,7 @@ const template = document.createElement("template");
 const HIGHLIGHT_CLASS = "highlighted"
 const CHECK_CLASS = "check"
 
-template.innerHTML = `
+template.innerHTML = /*html*/`
   <style>
     .${HIGHLIGHT_CLASS} {
       background-color:#a9a9a9;
@@ -39,7 +39,7 @@ class Board extends HTMLElement {
     this.append(template.content.cloneNode(true));
     this.#game = new Chess();
     this.#stockfish = new Stockfish(new Worker('lib/stockfish/stockfish-19-lite-single.js'));
-    this.#stockfish.debug = false;
+    this.#stockfish.debug = true;
   }
 
   get board() {
@@ -126,13 +126,13 @@ class Board extends HTMLElement {
     }
   }
 
-  #updateStockfishPosition() {
-    this.#stockfish.setPosition(state.movesUci.map(item => item.move));
+  #setStockfishPosition(movesUci = state.movesUci) {
+    this.#stockfish.setPosition(movesUci.map(item => item.move));
   }
 
   async showTip() {
     if (state.tip === null) {
-      this.#updateStockfishPosition();
+      this.#setStockfishPosition();
       const bestMoves = await this.#stockfish.getBestMoves();
       state.tip = {
         currentIndex : 0,
@@ -172,8 +172,7 @@ class Board extends HTMLElement {
 
   async #evalLastMove() {
     const move = state.movesUci.at(-1);
-    const moves = state.movesUci.slice(0, -1).map(item => item.move);
-    this.#stockfish.setPosition(moves);
+    this.#setStockfishPosition(state.movesUci.slice(0, -1));
     const score = await this.#stockfish.evalMove(move.move);
     const { move : bestMove, score : bestScore } = await this.#stockfish.getBestMove();
     
@@ -219,7 +218,7 @@ class Board extends HTMLElement {
       await this.#setLevel(engine);
     }
     try {
-      this.#updateStockfishPosition();
+      this.#setStockfishPosition();
       let move = await this.#stockfish.getMove();
       await this.move(move);
       if (this.isGameOver()) void playSound("defeat");
