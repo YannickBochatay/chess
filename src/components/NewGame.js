@@ -1,6 +1,6 @@
 const template = document.createElement("template");
 
-template.innerHTML = `
+template.innerHTML = /*html*/`
   <button>Nouvelle partie</button>
   <dialog id="newgame-config">
     <chess-form-choice></chess-form-choice>

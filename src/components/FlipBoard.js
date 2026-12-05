@@ -1,6 +1,6 @@
 const template = document.createElement("template");
 
-template.innerHTML = `
+template.innerHTML = /*html*/`
   <button class="outline">↑↓ Retourner l'échiquier</button>
 `
 

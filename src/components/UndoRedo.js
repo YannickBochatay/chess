@@ -2,7 +2,7 @@ import { state, onStateChange, offStateChange } from "../state.js"
 
 const template  = document.createElement("template");
 
-template.innerHTML = `
+template.innerHTML = /*html*/`
   <div data-style="group">
     <button id="undo" class="secondary outline">⟲ <span>Annuler</span></button>
     <button id="redo" class="secondary outline">⟳ <span>Refaire</span></button>

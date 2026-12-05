@@ -2,7 +2,7 @@ import { state, onStateChange, offStateChange } from "../state.js";
 
 const template = document.createElement("template")
 
-template.innerHTML = `
+template.innerHTML = /*html*/`
   <form>
     <article>
       <header>

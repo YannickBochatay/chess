@@ -2,7 +2,7 @@ import { state, onStateChange, offStateChange } from "../state.js"
 
 export const template = document.createElement("template")
 
-template.innerHTML = `
+template.innerHTML = /*html*/`
   <style>
     label[for="elo"] {
       font-weight:bold;
